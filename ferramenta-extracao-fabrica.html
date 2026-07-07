@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferramenta de Extração — Fábrica de Lançamentos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f7f6f3;--card:#fff;--teal:#0e6b6b;--teal-l:#e8f4f4;--teal-m:#5caaaa;
+  --txt:#1a1a1a;--txt-m:#555;--txt-l:#999;--border:rgba(0,0,0,0.08);--border-s:rgba(0,0,0,0.14);
+}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+.hdr{padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--card);}
+.logo{font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--teal);text-transform:uppercase;}
+.logo span{color:var(--txt-l);font-weight:300;}
+.prog-wrap{display:flex;align-items:center;gap:12px;}
+.prog-bar{width:200px;height:2px;background:rgba(0,0,0,.06);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .5s;}
+.prog-lbl{font-size:11px;color:var(--txt-l);letter-spacing:.05em;white-space:nowrap;}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:56px 64px;width:100%;max-width:680px;}
+.bloco-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:28px;}
+.bloco-dot{width:6px;height:6px;border-radius:50%;background:var(--teal-m);}
+.q-num{font-size:11px;color:var(--txt-l);letter-spacing:.08em;margin-bottom:10px;}
+.q-txt{font-size:26px;font-weight:300;line-height:1.4;margin-bottom:8px;letter-spacing:-.02em;}
+.q-hint{font-size:13px;color:var(--txt-l);font-style:italic;margin-bottom:36px;line-height:1.6;}
+textarea,input{width:100%;font-family:'Inter',sans-serif;font-size:15px;color:var(--txt);background:var(--bg);border:1px solid var(--border-s);border-radius:10px;padding:16px 20px;resize:none;outline:none;transition:border-color .2s;line-height:1.6;}
+textarea:focus,input:focus{border-color:var(--teal-m);}
+textarea{min-height:140px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+.opt{padding:14px 18px;border:1px solid var(--border-s);border-radius:10px;background:var(--bg);font-family:'Inter',sans-serif;font-size:13px;color:var(--txt-m);cursor:pointer;text-align:left;line-height:1.4;transition:all .15s;}
+.opt:hover{border-color:var(--teal-m);color:var(--teal);}
+.opt.sel{border-color:var(--teal);background:var(--teal-l);color:var(--teal);font-weight:500;}
+.scale{display:flex;gap:8px;margin-bottom:8px;}
+.sc{flex:1;aspect-ratio:1;border:1px solid var(--border-s);border-radius:8px;background:var(--bg);font-size:13px;font-weight:500;color:var(--txt-m);cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;}
+.sc:hover{border-color:var(--teal-m);color:var(--teal);}
+.sc.sel{border-color:var(--teal);background:var(--teal-l);color:var(--teal);}
+.sc-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--txt-l);margin-top:6px;padding:0 2px;}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:40px;}
+.btn-bk{font-size:13px;color:var(--txt-l);background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;padding:0;}
+.btn-bk:hover{color:var(--txt);}
+.btn-nx{font-size:14px;font-weight:500;color:#fff;background:var(--teal);border:none;border-radius:10px;padding:14px 32px;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .2s;}
+.btn-nx:hover{opacity:.88;}
+.btn-nx:disabled{opacity:.35;cursor:not-allowed;}
+.intro-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:64px;width:100%;max-width:680px;text-align:center;}
+.intro-ey{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:24px;}
+.intro-t{font-size:34px;font-weight:300;letter-spacing:-.03em;line-height:1.2;margin-bottom:20px;}
+.intro-t strong{font-weight:500;}
+.intro-d{font-size:15px;color:var(--txt-m);line-height:1.7;margin-bottom:40px;max-width:440px;margin-left:auto;margin-right:auto;}
+.intro-pills{display:flex;justify-content:center;gap:6px;margin-bottom:40px;flex-wrap:wrap;}
+.pill{font-size:11px;padding:5px 12px;border-radius:20px;background:var(--teal-l);color:var(--teal);letter-spacing:.04em;}
+.fim-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:64px;width:100%;max-width:680px;text-align:center;}
+.fim-icon{width:56px;height:56px;border-radius:50%;background:var(--teal-l);display:flex;align-items:center;justify-content:center;margin:0 auto 28px;font-size:22px;}
+.fim-t{font-size:28px;font-weight:300;letter-spacing:-.02em;margin-bottom:16px;}
+.fim-d{font-size:14px;color:var(--txt-m);line-height:1.7;max-width:400px;margin:0 auto;}
+.overlay{position:fixed;inset:0;background:rgba(247,246,243,.92);display:none;align-items:center;justify-content:center;z-index:100;}
+@media(max-width:600px){
+  .card,.intro-card,.fim-card{padding:36px 24px;}
+  .q-txt{font-size:20px;}
+  .opts{grid-template-columns:1fr;}
+  .prog-bar{width:120px;}
+  .hdr{padding:16px 20px;}
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay"><div style="font-size:14px;color:var(--txt-m);letter-spacing:.04em">Enviando suas respostas...</div></div>
+<div class="hdr">
+  <div class="logo">fábrica <span>de lançamentos</span></div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+    <div class="prog-lbl" id="plbl">0 / 20</div>
+  </div>
+</div>
+<div class="main"><div id="screen"></div></div>
+<script>
+var BLOCOS = [
+  {nome:'Identidade',icon:'🧠'},
+  {nome:'Mercado',icon:'🎯'},
+  {nome:'Produto',icon:'💡'},
+  {nome:'Estrutura digital',icon:'⚙️'},
+  {nome:'Travas',icon:'🔓'},
+  {nome:'Visão de futuro',icon:'🚀'},
+  {nome:'O que não quer mais',icon:'🚫'}
+];
+
+var PP = [
+  {b:0,t:'ta',txt:'Qual é a virada de chave mais importante da sua trajetória profissional?',hint:'O momento que mudou como você enxerga o que faz.',c:'virada'},
+  {b:0,t:'ta',txt:'O que dentro do seu mercado te causa raiva ou indignação?',hint:'O que você vê sendo feito errado que você faria diferente.',c:'raiva'},
+  {b:0,t:'ta',txt:'Se você subisse num palco hoje, qual seria o tema da sua palestra?',hint:'O assunto que você dominaria de olhos fechados.',c:'palco'},
+  {b:0,t:'sc',txt:'Como você se sente em relação a ensinar o que sabe para outros profissionais?',l0:'Nunca pensei nisso',l1:'É meu maior desejo',c:'desejo_ensinar'},
+  {b:1,t:'ta',txt:'Quem é a pessoa que mais se beneficia com o que você sabe?',hint:'Seja específico — profissão, momento de vida, dor principal.',c:'publico'},
+  {b:1,t:'ta',txt:'Qual é o maior problema que esse público sente — nas palavras dele, não nas suas?',hint:'Use a linguagem que eles usariam numa conversa, não termos técnicos.',c:'problema'},
+  {b:1,t:'ta',txt:'Qual é o maior sonho ou desejo desse público?',hint:'O que eles querem conquistar de verdade.',c:'sonho'},
+  {b:2,t:'op',txt:'Como você prefere entregar o que sabe?',ops:['Mentoria individual','Mentoria em grupo','Curso gravado','Comunidade','Imersão presencial','Ainda não sei'],multi:true,c:'formato'},
+  {b:2,t:'ta',txt:'Qual é a transformação real que seu cliente viveria depois de aprender com você?',hint:'Como a vida ou carreira dele muda de verdade.',c:'transformacao'},
+  {b:2,t:'ta',txt:'O que só você entrega que nenhum outro profissional da sua área entregaria igual?',hint:'Seu método, sua experiência, sua visão — o que é inimitável em você.',c:'diferencial'},
+  {b:2,t:'op',txt:'Você prefere...',ops:['Ticket alto com menos alunos','Ticket acessível com mais volume','Os dois em modelos separados','Ainda não sei'],multi:false,c:'ticket'},
+  {b:3,t:'op',txt:'Qual é sua situação no digital hoje?',ops:['Não tenho nada montado','Tenho conteúdo mas sem vendas','Já vendo mas sem escala','Tenho funil mas quero otimizar'],multi:false,c:'situacao'},
+  {b:3,t:'op',txt:'Quais canais você usa hoje?',ops:['Instagram','YouTube','WhatsApp','LinkedIn','E-mail','Nenhum ainda'],multi:true,c:'canais'},
+  {b:3,t:'ta',txt:'Quanto tempo por semana você consegue dedicar a este projeto?',hint:'Seja honesto — esse número define nossa estratégia.',c:'tempo'},
+  {b:4,t:'op',txt:'O que mais te trava hoje?',ops:['Falta de clareza','Falta de tempo','Medo de me expor','Falta de estratégia','Falta de equipe','Já tentei e não funcionou'],multi:true,c:'travas'},
+  {b:4,t:'ta',txt:'Se você já tentou algo no digital antes, o que aconteceu?',hint:'Pode ser uma tentativa, um curso que fez, um projeto que parou.',c:'tentativas'},
+  {b:5,t:'ta',txt:'O que você quer ter conquistado em 12 meses com este projeto?',hint:'Seja específico: faturamento, impacto, liberdade, reconhecimento.',c:'obj12'},
+  {b:5,t:'ta',txt:'Como seria sua rotina ideal se o braço educacional estivesse funcionando?',hint:'Onde você estaria, o que faria, quanto trabalharia.',c:'rotina'},
+  {b:5,t:'sc',txt:'Qual é o nível de prioridade que você dá a este projeto hoje?',l0:'Baixa prioridade',l1:'Prioridade máxima',c:'prioridade'},
+  {b:6,t:'ta',txt:'O que você NÃO quer que este projeto se torne?',hint:'Limite de tempo, tipo de cliente, formato de entrega — o que você quer evitar.',c:'nao_quero'}
+];
+
+var CONTATO = [
+  {c:'nome',lbl:'Seu nome completo',t:'text',ph:'Dr. João Silva'},
+  {c:'especialidade',lbl:'Especialidade ou área de atuação',t:'text',ph:'Ex: Cardiologista, Dentista, Nutricionista...'},
+  {c:'email',lbl:'Seu melhor e-mail',t:'email',ph:'joao@email.com'},
+  {c:'instagram',lbl:'Instagram (opcional)',t:'text',ph:'@joaosilva'}
+];
+
+var step = -1;
+var R = {};
+var CR = {};
+var TOTAL = PP.length;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function render(){
+  if(step===-1) showIntro();
+  else if(step<TOTAL) showQ(step);
+  else if(step===TOTAL) showFim();
+  else showFim();
+  updateProg();
+}
+
+function updateProg(){
+  var fill=document.getElementById('pfill');
+  var lbl=document.getElementById('plbl');
+  if(!fill)return;
+  var pct=step<=0?0:Math.min((step/TOTAL)*100,100);
+  fill.style.width=pct+'%';
+  lbl.textContent=Math.min(Math.max(step,0),TOTAL)+' / '+TOTAL;
+}
+
+function showIntro(){
+  var pills=BLOCOS.map(function(b){return '<span class="pill">'+b.icon+' '+b.nome+'</span>';}).join('');
+  document.getElementById('screen').innerHTML='<div class="intro-card">'+
+    '<div class="intro-ey">Protocolo de Ativação — Fábrica de Lançamentos</div>'+
+    '<h1 class="intro-t">Antes de construir,<br><strong>precisamos te entender.</strong></h1>'+
+    '<p class="intro-d">Esta não é uma entrevista comum. É uma ferramenta de extração de método e identidade — desenvolvida para revelar o que há de único em você antes de transformar isso em um negócio educacional.</p>'+
+    '<div class="intro-pills">'+pills+'</div>'+
+    '<p style="font-size:12px;color:var(--txt-l);margin-bottom:32px">Leva cerca de 15 minutos. Responda com calma e honestidade — suas respostas chegam diretamente para nossa equipe antes da primeira reunião.</p>'+
+    '<button class="btn-nx" onclick="step=0;render()">Começar →</button>'+
+  '</div>';
+}
+
+function showQ(i){
+  var p=PP[i];
+  var bl=BLOCOS[p.b];
+  var inp='';
+
+  if(p.t==='ta'){
+    var val=R[p.c]||'';
+    inp='<textarea id="ifield" placeholder="Escreva aqui..." oninput="R[\''+p.c+'\']=this.value;chk()">'+esc(val)+'</textarea>';
+  } else if(p.t==='op'){
+    var sel=R[p.c]||(p.multi?[]:null);
+    var btns=p.ops.map(function(o){
+      var isSel=p.multi?(sel&&sel.indexOf(o)>-1):(sel===o);
+      return '<button class="opt'+(isSel?' sel':'')+'" onclick="tog(\''+p.c+'\',\''+esc(o)+'\','+p.multi+')">'+esc(o)+'</button>';
+    }).join('');
+    inp='<div class="opts">'+btns+'</div>';
+  } else if(p.t==='sc'){
+    var v=R[p.c];
+    var scs='';
+    for(var n=1;n<=10;n++){
+      scs+='<button class="sc'+(v==n?' sel':'')+'" onclick="R[\''+p.c+'\']='+n+';render()">'+n+'</button>';
+    }
+    inp='<div class="scale">'+scs+'</div><div class="sc-lbl"><span>'+esc(p.l0)+'</span><span>'+esc(p.l1)+'</span></div>';
+  }
+
+  var canNext=ok(p);
+  var isFirst=(i===0);
+  var isLast=(i===TOTAL-1);
+
+  document.getElementById('screen').innerHTML='<div class="card">'+
+    '<div class="bloco-tag"><div class="bloco-dot"></div>'+bl.icon+' '+bl.nome+'</div>'+
+    '<div class="q-num">Pergunta '+(i+1)+' de '+TOTAL+'</div>'+
+    '<div class="q-txt">'+esc(p.txt)+'</div>'+
+    (p.hint?'<div class="q-hint">'+esc(p.hint)+'</div>':'<div style="margin-bottom:36px"></div>')+
+    inp+
+    '<div class="nav">'+
+      (!isFirst?'<button class="btn-bk" onclick="step--;render()">← Voltar</button>':'<div></div>')+
+      '<button class="btn-nx" id="bnx" onclick="avancar()" '+(canNext?'':'disabled')+'>'+
+        (isLast?'Enviar respostas →':'Próximo →')+
+      '</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function showContato(){
+  var fields=CONTATO.map(function(c){
+    var val=CR[c.c]||'';
+    return '<div style="margin-bottom:20px">'+
+      '<div style="font-size:12px;color:var(--txt-l);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">'+c.lbl+'</div>'+
+      '<input type="'+c.t+'" placeholder="'+esc(c.ph)+'" value="'+esc(val)+'" oninput="CR[\''+c.c+'\']=this.value;chkC()" '+
+        'style="width:100%;font-family:Inter,sans-serif;font-size:15px;padding:14px 18px;border:1px solid var(--border-s);border-radius:10px;background:var(--bg);color:var(--txt);outline:none" '+
+        'onfocus="this.style.borderColor=\'var(--teal-m)\'" onblur="this.style.borderColor=\'var(--border-s)\'">'+
+    '</div>';
+  }).join('');
+
+  document.getElementById('screen').innerHTML='<div class="card">'+
+    '<div class="bloco-tag"><div class="bloco-dot"></div>✉️ Contato</div>'+
+    '<div class="q-txt" style="margin-bottom:8px">Obrigado!</div>'+
+    '<div class="q-hint" style="margin-bottom:36px">Precisamos dessas informações para que Arthur possa se preparar para a sua primeira reunião.</div>'+
+    fields+
+    '<div class="nav">'+
+      '<button class="btn-bk" onclick="step--;render()">← Voltar</button>'+
+      '<button class="btn-nx" id="bcnt" onclick="enviar()" disabled>Enviar respostas →</button>'+
+    '</div>'+
+  '</div>';
+  chkC();
+}
+
+function showFim(){
+  document.getElementById('screen').innerHTML='<div class="fim-card">'+
+    '<div class="fim-icon">✓</div>'+
+    '<div class="fim-t">Respostas enviadas.</div>'+
+    '<p class="fim-d">Recebemos tudo. Assim que nossa equipe revisar o que você compartilhou aqui, vamos para a próxima etapa — alguém do time vai te chamar no WhatsApp nas próximas 72 horas.</p>'+
+  '</div>';
+}
+
+function ok(p){
+  var val=R[p.c];
+  if(p.t==='ta') return val&&val.trim().length>2;
+  if(p.t==='op') return p.multi?(val&&val.length>0):(val!==null&&val!==undefined);
+  if(p.t==='sc') return val!==null&&val!==undefined;
+  return false;
+}
+
+function chk(){
+  var btn=document.getElementById('bnx');
+  if(!btn)return;
+  btn.disabled=!ok(PP[step]);
+}
+
+function chkC(){
+  var btn=document.getElementById('bcnt');
+  if(!btn)return;
+  var n=CR['nome']||'';
+  var e=CR['email']||'';
+  btn.disabled=!(n.trim().length>1&&e.indexOf('@')>-1);
+}
+
+function tog(campo,valor,multi){
+  if(multi){
+    if(!R[campo])R[campo]=[];
+    var idx=R[campo].indexOf(valor);
+    if(idx>-1)R[campo].splice(idx,1);
+    else R[campo].push(valor);
+  } else {
+    R[campo]=valor;
+  }
+  render();
+}
+
+function avancar(){
+  if(step===TOTAL-1){
+    enviar();
+    return;
+  }
+  step++;
+  render();
+  window.scrollTo(0,0);
+}
+
+function enviar(){
+  document.getElementById('overlay').style.display='flex';
+  var payload={};
+  PP.forEach(function(p){
+    var val=R[p.c];
+    if(Array.isArray(val)) payload[p.c]=val.join(', ');
+    else payload[p.c]=val||'';
+  });
+  fetch('https://formspree.io/f/xzdlqenl',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(payload)
+  }).then(function(){
+    document.getElementById('overlay').style.display='none';
+    step=TOTAL;
+    render();
+  }).catch(function(){
+    document.getElementById('overlay').style.display='none';
+    step=TOTAL;
+    render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
